@@ -28,6 +28,11 @@ optional WASM dependency ranges pulled by the cross-platform image and CSS toolc
 remove or loosen an override without regenerating the lockfile, running the full test suite and
 building the SBOM twice to compare hashes.
 
+An exact override also blocks automated security updates for that package. When `npm audit` or
+Dependabot reports a package listed under `overrides`, update the override itself. The `devalue`,
+`minimatch` and `semver` overrides replace vulnerable versions pinned by the Workflow DevKit; remove
+them once it ships patched ranges.
+
 ## Test layers
 
 - **Unit**: URL normalization, permissions, schemas, token handling, AI adapter decisions, image
