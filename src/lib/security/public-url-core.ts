@@ -120,8 +120,12 @@ function isPublicIpv6(address: string): boolean {
   // rejects mapped IPv4, loopback, link-local, unique-local and multicast.
   if ((groups[0] & 0xe000) !== 0x2000) return false;
 
+  // 6to4 (2002::/16) embeds an IPv4 address, which can be private or loopback.
+  if (groups[0] === 0x2002) return false;
+
   // Documentation, Teredo and ORCHID ranges are not valid public targets.
   if (groups[0] === 0x2001 && groups[1] === 0x0db8) return false;
+  if (groups[0] === 0x3fff && groups[1] < 0x1000) return false;
   if (groups[0] === 0x2001 && groups[1] === 0x0000) return false;
   if (groups[0] === 0x2001 && (groups[1] & 0xfff0) === 0x0010) return false;
   return true;
