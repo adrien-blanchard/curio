@@ -28,6 +28,10 @@ const contentSecurityPolicy = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   agentRules: false,
+  experimental: {
+    // Keep `next dev` from writing an AGENTS.md; CI audits dependencies instead.
+    agentUpgrade: false,
+  },
   allowedDevOrigins: ["127.0.0.1", "localhost"],
   devIndicators: {
     position: "bottom-right",
