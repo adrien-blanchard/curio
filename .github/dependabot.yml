@@ -17,12 +17,26 @@ updates:
       next-framework:
         patterns: ["next", "eslint-config-next"]
         update-types: [minor, patch]
+      react:
+        patterns: ["react", "react-dom", "@types/react", "@types/react-dom"]
+      vitest:
+        patterns: ["vitest", "@vitest/*", "@testing-library/jest-dom"]
       development-tooling:
         dependency-type: development
         update-types: [minor, patch]
-      production-patches:
+      production-dependencies:
         dependency-type: production
-        update-types: [patch]
+        update-types: [minor, patch]
+    ignore:
+      # Keep Node types on the runtime major declared in .nvmrc and package.json.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+      # typescript-eslint and eslint-config-next do not support TypeScript 7 yet.
+      - dependency-name: typescript
+        versions: [">=6.1.0"]
+      # Plugins bundled by eslint-config-next do not declare ESLint 10 support yet.
+      - dependency-name: eslint
+        versions: [">=10"]
 
   - package-ecosystem: github-actions
     directory: /
@@ -32,3 +46,7 @@ updates:
       time: "06:30"
       timezone: Europe/London
     open-pull-requests-limit: 10
+    groups:
+      # One pull request keeps multi-step actions, such as CodeQL init and analyze, on one version.
+      github-actions:
+        patterns: ["*"]
