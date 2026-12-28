@@ -5,26 +5,19 @@ import { memo, useEffect, useId, useRef, useState, type MouseEvent } from "react
 import { useRouter } from "next/navigation";
 import { AlertTriangle, ExternalLink, Loader2, RefreshCw, X } from "lucide-react";
 import AuthorAvatar, { getAuthorDetails } from "./AuthorAvatar";
-import { getRequestErrorMessage, readApiEnvelope } from "./api-envelope";
-import {
-  canManageEntry,
-  type CurioEntry,
-  type CurioTag,
-  type EntryStatus,
-  type UserRole,
-} from "./types";
+import { retryEntry } from "./entry-requests";
+import { canManageEntry, type CurioEntry, type CurioTag, type UserRole } from "./types";
 import { catalogCardStyles } from "@/lib/ui/catalog-card-styles";
 import { getEntryPlaceholderImage } from "@/lib/ui/entry-placeholders";
 import { getTintedTagStyle } from "@/lib/ui/tag-colors";
-import { fetchWithTimeout } from "@/lib/http/fetch-with-timeout";
-import { getSafeProcessingErrorMessage, useProcessingDelay } from "./processing-state";
+import {
+  ENTRY_STATUS_LABELS,
+  getSafeProcessingErrorMessage,
+  isEntryProcessing,
+  useProcessingDelay,
+} from "./processing-state";
 
 export type EntryType = CurioEntry;
-
-type RetryResponse = {
-  id: string;
-  status: EntryStatus;
-};
 
 type EntryCardProps = {
   entry: CurioEntry;
@@ -33,13 +26,6 @@ type EntryCardProps = {
   onOpenModal?: (entry: CurioEntry) => void;
   onAuthorFilter?: (email: string) => void;
   eagerImage?: boolean;
-};
-
-const statusLabels: Record<Exclude<EntryStatus, "ready">, string> = {
-  queued: "Queued",
-  analyzing: "Analyzing",
-  finalizing: "Finalizing",
-  failed: "Failed",
 };
 
 function formatDate(value: string): string {
@@ -187,8 +173,7 @@ function EntryCard({
   const [isRetrying, setIsRetrying] = useState(false);
   const [imageFailed, setImageFailed] = useState(false);
   const [retryError, setRetryError] = useState<string | null>(null);
-  const isProcessing =
-    entry.status === "queued" || entry.status === "analyzing" || entry.status === "finalizing";
+  const isProcessing = isEntryProcessing(entry);
   const isFailed = entry.status === "failed";
   const isProcessingDelayed = useProcessingDelay(entry);
   const processingError = getSafeProcessingErrorMessage(entry);
@@ -213,22 +198,7 @@ function EntryCard({
     setRetryError(null);
 
     try {
-      const response = await fetchWithTimeout(
-        `/api/v1/entries/${encodeURIComponent(entry.id)}/retry`,
-        {
-          method: "POST",
-          headers: { Accept: "application/json" },
-        },
-        {
-          timeoutMessage: "Retrying took too long. Check your connection and try again.",
-        },
-      );
-      const envelope = await readApiEnvelope<RetryResponse>(response);
-      if (!response.ok || envelope.error || !envelope.data) {
-        throw new Error(
-          getRequestErrorMessage(response, envelope.error, "This entry could not be retried."),
-        );
-      }
+      await retryEntry(entry.id);
       router.refresh();
     } catch (error: unknown) {
       setRetryError(error instanceof Error ? error.message : "This entry could not be retried.");
@@ -283,7 +253,7 @@ function EntryCard({
               />
             ) : null}
             {isFailed ? <AlertTriangle aria-hidden="true" size={12} /> : null}
-            {statusLabels[visibleStatus]}
+            {ENTRY_STATUS_LABELS[visibleStatus]}
           </span>
         ) : null}
 
