@@ -49,6 +49,9 @@ describe("workflow-safe public URL core", () => {
     "fc00::1",
     "fe80::1",
     "2001:db8::1",
+    "2002:7f00:1::",
+    "2002:a00:1::1",
+    "3fff::1",
   ])("rejects the private or reserved IP address %s", (address) => {
     expect(isPublicIpAddress(address)).toBe(false);
   });
