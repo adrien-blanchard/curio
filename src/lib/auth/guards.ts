@@ -9,7 +9,6 @@ import { isEmailAllowed, normalizeEmail } from "./domain";
 import { synchronizeAllowedEmailAccess } from "./domain-configuration";
 import { AuthenticationError } from "./errors";
 import {
-  API_TOKEN_SCOPES,
   apiTokenScopeSchema,
   appRoleSchema,
   scopesForRole,
@@ -238,5 +237,3 @@ export async function authenticateRequest(
   requireScopes(actor, scopes);
   return actor;
 }
-
-export const ALL_API_TOKEN_SCOPES: readonly ApiTokenScope[] = API_TOKEN_SCOPES;

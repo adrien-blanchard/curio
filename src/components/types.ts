@@ -59,10 +59,6 @@ export function canSubmit(role: UserRole): boolean {
   return role === "contributor" || role === "administrator";
 }
 
-export function canAdminister(role: UserRole): boolean {
-  return role === "administrator";
-}
-
 export function canManageEntry(
   role: UserRole,
   currentUserId: string | undefined,

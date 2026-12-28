@@ -300,17 +300,6 @@ export function getServerEnv(): ServerEnvironment {
   return cachedServerEnvironment;
 }
 
-export function getGeminiEnv(): Pick<ServerEnvironment, "GEMINI_API_KEY" | "GEMINI_MODEL"> {
-  const schema = z.object({
-    GEMINI_API_KEY: z.string().trim().min(1),
-    GEMINI_MODEL: z.string().trim().min(1).default("gemini-3.1-flash-lite"),
-  });
-  return parseEnvironment("Gemini", schema, {
-    GEMINI_API_KEY: process.env.GEMINI_API_KEY,
-    GEMINI_MODEL: process.env.GEMINI_MODEL,
-  });
-}
-
 export function getOptionalServerMetadata() {
   const schema = z.object({
     NEXT_PUBLIC_APP_URL: optionalUrl,

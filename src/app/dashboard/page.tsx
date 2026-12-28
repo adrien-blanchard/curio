@@ -125,103 +125,99 @@ export default async function DashboardPage({
       displayName: author.display_name,
       avatarUrl: getTrustedAvatarUrl(author.avatar_url),
     }));
-  let entries: CurioEntry[] = [];
-  let total = 0;
-  if (page <= 10_000) {
-    const start = (page - 1) * PAGE_SIZE;
-    const { data, error } = await actor.supabase.rpc("list_entries_page", {
-      p_query: query || null,
-      p_source_type: source.success ? source.data : null,
-      p_tag_slugs: selectedSlugs,
-      p_sort_ascending: sortAscending,
-      p_offset: start,
-      p_limit: PAGE_SIZE,
-      p_author_email: authorEmail || null,
-    });
-    if (error) throw new Error("Unable to load dashboard entries.");
+  const start = (page - 1) * PAGE_SIZE;
+  const { data, error } = await actor.supabase.rpc("list_entries_page", {
+    p_query: query || null,
+    p_source_type: source.success ? source.data : null,
+    p_tag_slugs: selectedSlugs,
+    p_sort_ascending: sortAscending,
+    p_offset: start,
+    p_limit: PAGE_SIZE,
+    p_author_email: authorEmail || null,
+  });
+  if (error) throw new Error("Unable to load dashboard entries.");
 
-    const rows = z.array(entryRowSchema).parse(data ?? []);
-    if (page > 1 && rows.length === 0) {
-      redirect(pageHref(parameters, 1));
-    }
-    total = rows[0]?.total_count ?? 0;
-    const entryIds = rows.map((entry) => entry.id);
-    const sourceDatesResult = entryIds.length
-      ? await actor.supabase
-          .from("entries")
-          .select("id, source_published_at, source_date_kind, source_date_origin")
-          .in("id", entryIds)
-      : { data: [], error: null };
-    if (sourceDatesResult.error) throw new Error("Unable to load source dates.");
-    const sourceDates = new Map(
-      z
-        .array(
-          z.object({
-            id: z.uuid(),
-            source_published_at: z.string().nullable(),
-            source_date_kind: z.enum(SOURCE_DATE_KINDS).nullable(),
-            source_date_origin: z.enum(["ai", "manual"]).nullable(),
-          }),
-        )
-        .parse(sourceDatesResult.data ?? [])
-        .map((row) => [row.id, row]),
-    );
-    const thumbnailPaths = rows
-      .filter((entry) => entry.thumbnail_origin !== "placeholder")
-      .map((entry) => entry.thumbnail_path)
-      .filter((path): path is string => Boolean(path));
-
-    const [relationsResult, thumbnailsResult] = await Promise.all([
-      entryIds.length
-        ? actor.supabase.from("entry_tags").select("entry_id, tag_id").in("entry_id", entryIds)
-        : Promise.resolve({ data: [], error: null }),
-      thumbnailPaths.length
-        ? actor.supabase.storage.from("thumbnails").createSignedUrls(thumbnailPaths, 15 * 60)
-        : Promise.resolve({ data: [], error: null }),
-    ]);
-    if (relationsResult.error || thumbnailsResult.error) {
-      throw new Error("Unable to load dashboard entry metadata.");
-    }
-
-    const tagById = new Map(tags.map((tag) => [tag.id, tag]));
-    const tagsByEntry = new Map<string, CurioTag[]>();
-    for (const relation of relationsResult.data ?? []) {
-      const tag = tagById.get(relation.tag_id);
-      if (!tag) continue;
-      const current = tagsByEntry.get(relation.entry_id) ?? [];
-      current.push(tag);
-      tagsByEntry.set(relation.entry_id, current);
-    }
-    const signedUrlByPath = new Map(
-      (thumbnailsResult.data ?? []).map((thumbnail) => [thumbnail.path, thumbnail.signedUrl]),
-    );
-
-    entries = rows.map((entry) => ({
-      id: entry.id,
-      title: entry.title,
-      url: entry.url,
-      tldr: entry.tldr,
-      thumbnailUrl:
-        entry.thumbnail_origin !== "placeholder" && entry.thumbnail_path
-          ? (signedUrlByPath.get(entry.thumbnail_path) ?? null)
-          : null,
-      status: entry.status as EntryStatus,
-      sourceType: entry.source_type as SourceType,
-      tags: tagsByEntry.get(entry.id) ?? [],
-      createdAt: entry.created_at,
-      sourcePublishedAt: sourceDates.get(entry.id)?.source_published_at ?? null,
-      sourceDateKind: sourceDates.get(entry.id)?.source_date_kind ?? null,
-      sourceDateOrigin: sourceDates.get(entry.id)?.source_date_origin ?? null,
-      createdBy: entry.created_by,
-      authorEmail: entry.author_email,
-      authorDisplayName: entry.author_display_name,
-      authorAvatarUrl: getTrustedAvatarUrl(entry.author_avatar_url),
-      processingHeartbeatAt: entry.processing_heartbeat_at ?? null,
-      errorCode: entry.error_code ?? null,
-      errorMessage: entry.error_message,
-      thumbnailOrigin: entry.thumbnail_origin ?? null,
-    }));
+  const rows = z.array(entryRowSchema).parse(data ?? []);
+  if (page > 1 && rows.length === 0) {
+    redirect(pageHref(parameters, 1));
   }
+  const total = rows[0]?.total_count ?? 0;
+  const entryIds = rows.map((entry) => entry.id);
+  const sourceDatesResult = entryIds.length
+    ? await actor.supabase
+        .from("entries")
+        .select("id, source_published_at, source_date_kind, source_date_origin")
+        .in("id", entryIds)
+    : { data: [], error: null };
+  if (sourceDatesResult.error) throw new Error("Unable to load source dates.");
+  const sourceDates = new Map(
+    z
+      .array(
+        z.object({
+          id: z.uuid(),
+          source_published_at: z.string().nullable(),
+          source_date_kind: z.enum(SOURCE_DATE_KINDS).nullable(),
+          source_date_origin: z.enum(["ai", "manual"]).nullable(),
+        }),
+      )
+      .parse(sourceDatesResult.data ?? [])
+      .map((row) => [row.id, row]),
+  );
+  const thumbnailPaths = rows
+    .filter((entry) => entry.thumbnail_origin !== "placeholder")
+    .map((entry) => entry.thumbnail_path)
+    .filter((path): path is string => Boolean(path));
+
+  const [relationsResult, thumbnailsResult] = await Promise.all([
+    entryIds.length
+      ? actor.supabase.from("entry_tags").select("entry_id, tag_id").in("entry_id", entryIds)
+      : Promise.resolve({ data: [], error: null }),
+    thumbnailPaths.length
+      ? actor.supabase.storage.from("thumbnails").createSignedUrls(thumbnailPaths, 15 * 60)
+      : Promise.resolve({ data: [], error: null }),
+  ]);
+  if (relationsResult.error || thumbnailsResult.error) {
+    throw new Error("Unable to load dashboard entry metadata.");
+  }
+
+  const tagById = new Map(tags.map((tag) => [tag.id, tag]));
+  const tagsByEntry = new Map<string, CurioTag[]>();
+  for (const relation of relationsResult.data ?? []) {
+    const tag = tagById.get(relation.tag_id);
+    if (!tag) continue;
+    const current = tagsByEntry.get(relation.entry_id) ?? [];
+    current.push(tag);
+    tagsByEntry.set(relation.entry_id, current);
+  }
+  const signedUrlByPath = new Map(
+    (thumbnailsResult.data ?? []).map((thumbnail) => [thumbnail.path, thumbnail.signedUrl]),
+  );
+
+  const entries: CurioEntry[] = rows.map((entry) => ({
+    id: entry.id,
+    title: entry.title,
+    url: entry.url,
+    tldr: entry.tldr,
+    thumbnailUrl:
+      entry.thumbnail_origin !== "placeholder" && entry.thumbnail_path
+        ? (signedUrlByPath.get(entry.thumbnail_path) ?? null)
+        : null,
+    status: entry.status as EntryStatus,
+    sourceType: entry.source_type as SourceType,
+    tags: tagsByEntry.get(entry.id) ?? [],
+    createdAt: entry.created_at,
+    sourcePublishedAt: sourceDates.get(entry.id)?.source_published_at ?? null,
+    sourceDateKind: sourceDates.get(entry.id)?.source_date_kind ?? null,
+    sourceDateOrigin: sourceDates.get(entry.id)?.source_date_origin ?? null,
+    createdBy: entry.created_by,
+    authorEmail: entry.author_email,
+    authorDisplayName: entry.author_display_name,
+    authorAvatarUrl: getTrustedAvatarUrl(entry.author_avatar_url),
+    processingHeartbeatAt: entry.processing_heartbeat_at ?? null,
+    errorCode: entry.error_code ?? null,
+    errorMessage: entry.error_message,
+    thumbnailOrigin: entry.thumbnail_origin ?? null,
+  }));
 
   const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
