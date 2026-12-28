@@ -135,7 +135,3 @@ export function getWhiteTextTagStyle(color: string): CSSProperties {
     color: LIGHT_TEXT,
   };
 }
-
-export function getTagAccentColor(color: string): string {
-  return /^#[\dA-Fa-f]{6}$/.test(color) ? color : FALLBACK_TAG_COLOR;
-}

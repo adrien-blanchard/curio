@@ -76,20 +76,3 @@ export function createWorkflowServiceRoleClient() {
       }),
   });
 }
-
-/**
- * Supabase access-token client kept for web-session interoperability.
- * Public API tokens use database-backed PAT authentication instead.
- */
-export function createBearerSupabaseClient(accessToken: string) {
-  const environment = getPublicSupabaseEnv();
-
-  return createSupabaseJsClient(
-    environment.NEXT_PUBLIC_SUPABASE_URL,
-    environment.NEXT_PUBLIC_SUPABASE_ANON_KEY,
-    {
-      auth: nonPersistentAuth,
-      global: { headers: { Authorization: `Bearer ${accessToken}` } },
-    },
-  );
-}
