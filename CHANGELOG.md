@@ -34,6 +34,10 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Stored Curio placeholders now render as the varied local artwork with a visible **No preview**
   label instead of appearing to be a real repeated thumbnail.
 
+### Fixed
+
+- The edit form no longer stays empty when an entry finishes processing while its window is open.
+
 ### Security
 
 - Refresh all dependencies with open advisories, including Next.js 16.5.3, Vite 8.4.6, `ws` 8.23.4,
