@@ -1,8 +1,15 @@
 import { useEffect, useState } from "react";
 
-import type { CurioEntry } from "./types";
+import type { CurioEntry, EntryStatus } from "./types";
 
 export const PROCESSING_DELAY_WARNING_MS = 2 * 60 * 1_000;
+
+export const ENTRY_STATUS_LABELS: Record<Exclude<EntryStatus, "ready">, string> = {
+  queued: "Queued",
+  analyzing: "Analyzing",
+  finalizing: "Finalizing",
+  failed: "Failed",
+};
 
 const PROCESSING_STATUSES = new Set<CurioEntry["status"]>(["queued", "analyzing", "finalizing"]);
 

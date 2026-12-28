@@ -161,6 +161,16 @@ describe("EntryModal content form", () => {
     expect(screen.getByLabelText("Title")).toHaveValue(entry.title);
   });
 
+  it("starts from the processed content when an open entry becomes ready", () => {
+    const { rerender } = render(modal({ status: "analyzing", title: null, tldr: null, tags: [] }));
+    openManagement();
+    rerender(modal());
+
+    expect(screen.getByLabelText("Title")).toHaveValue(entry.title);
+    expect(screen.getByLabelText("Summary")).toHaveValue(entry.tldr);
+    expect(screen.getByRole("button", { name: "Research, selected" })).toBeInTheDocument();
+  });
+
   it("keeps the draft when the entry refreshes during an edit", () => {
     const { rerender } = render(modal());
     openManagement();
