@@ -36,6 +36,10 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Security
 
+- Refresh all dependencies with open advisories, including Next.js 16.5.3, Vite 8.4.6, `ws` 8.23.4,
+  `cross-spawn` 7.1.2 and `parse5` 8.1.1, leaving `npm audit` clean on 2026-12-28.
+- Reject 6to4 (`2002::/16`) addresses, which can embed a private IPv4 address, and the `3fff::/20`
+  documentation range when validating submitted URLs.
 - Bound API JSON bodies to 64 KiB, including requests without a trustworthy Content-Length.
 - Preserve recent private thumbnail uploads when another editor starts an image replacement.
 - Refresh patched dependencies before the initial GitHub publication: Next.js 16.3.5, Sharp 0.35.4,

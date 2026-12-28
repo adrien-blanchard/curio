@@ -131,6 +131,7 @@ is implemented. Plan that rotation explicitly.
 
 ## Release artifacts
 
-CI produces a deterministic extension ZIP, SHA-256 checksum, and CycloneDX SBOM. A release is
-promoted only from a commit whose format, lint, types, unit, database, build, end-to-end, extension,
-dependency, secret, and CodeQL checks passed.
+CI produces a deterministic extension ZIP, SHA-256 checksum, and CycloneDX SBOM. Before tagging,
+work through the [release checklist](release-checklist.md). A release is promoted only from a commit
+whose format, lint, types, unit, database, build, end-to-end, extension, dependency, secret, and
+CodeQL checks passed.
