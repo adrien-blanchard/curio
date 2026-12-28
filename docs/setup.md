@@ -7,7 +7,7 @@ variable contract.
 ## 1. Install prerequisites
 
 - Node.js 24, as declared by `.nvmrc` and `package.json`;
-- npm 11.6.2, as declared by `packageManager`;
+- npm 11.19.0, as declared by `packageManager`;
 - Docker;
 - Supabase CLI 2.114.0, matching CI;
 - a Gemini API key for the configured model;
